@@ -4,6 +4,12 @@ import requests
 # Import os to read the API key from the environment instead of hardcoding it.
 import os
 
+# Import load_dotenv to read variables from the .env file.
+from dotenv import load_dotenv
+
+# Load environment variables from the .env file in the working directory.
+load_dotenv()
+
 # Read the OpenAQ API key from the OPENAQ_API_KEY environment variable.
 OPENAQ_API_KEY = os.environ.get("OPENAQ_API_KEY", "")
 
