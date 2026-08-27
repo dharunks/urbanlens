@@ -90,6 +90,10 @@ def get_three_routes(G, src_lat, src_lng, dst_lat, dst_lng, profile_name):
         coords = [[G.nodes[n]["y"], G.nodes[n]["x"]] for n in path]
         # Initialise the running totals for the four environmental factors.
         totals = {"aqi": 0.0, "heat": 0.0, "noise": 0.0, "greenery": 0.0}
+        # Initialise the running total for route distance in metres.
+        total_length = 0.0
+        # Initialise the running total for route travel time in seconds.
+        total_time = 0.0
         # Count how many edges the route actually traverses.
         edge_count = len(path) - 1
         # Loop over every consecutive node pair forming an edge.
@@ -104,10 +108,14 @@ def get_three_routes(G, src_lat, src_lng, dst_lat, dst_lng, profile_name):
             for attr in totals:
                 # Accumulate this edge's value into the matching total.
                 totals[attr] += edge_data.get(attr, 0.0)
+            # Add this edge's length in metres to the distance total.
+            total_length += edge_data.get("length", 0.0)
+            # Add this edge's travel time in seconds to the time total.
+            total_time += edge_data.get("travel_time", 0.0)
         # Build the stats dict by averaging each total over the edge count.
         stats = {attr: (totals[attr] / edge_count if edge_count else 0.0) for attr in totals}
-        # Return the route coordinates and the averaged statistics.
-        return {"coords": coords, "stats": stats}
+        # Return the coords, stats, distance, and travel time for the route.
+        return {"coords": coords, "stats": stats, "distance_m": total_length, "time_s": total_time}
 
     # Compute the fastest route using raw travel time as the weight.
     fastest = compute_route("travel_time")
